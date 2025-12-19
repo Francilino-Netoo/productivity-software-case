@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sistema de Gerenciamento de Tarefas (Desafio Fullstack)
 
-## Getting Started
+Este projeto foi desenvolvido como parte do teste técnico para a vaga de desenvolvedor Fullstack. A solução foca na implementação de uma arquitetura robusta, Type-Safe e performática utilizando o ecossistema Next.js mais recente.
 
-First, run the development server:
+## Arquitetura e Decisões Técnicas
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+### 1. Stack Tecnológica
+- **Framework**: Next.js 15 (App Router) - Escolhido pela capacidade de SSR (Server-Side Rendering) nativo e otimizações de build.
+- **Comunicação Client-Server**: **tRPC** (v11/next) - Implementado para garantir segurança de tiagem (Type Safety) ponta-a-ponta entre backend e frontend, eliminando a necessidade de gerar tipos manualmente ou usar Swagger/OpenAPI para um escopo interno.
+- **Gerenciamento de Estado**: **TanStack Query** (via wrapper do tRPC) - Utilizado para cache, revalidação automática e feedback otimista na UI.
+- **Validação**: **Zod** - Garante que os dados de entrada no backend estejam estritamente tipados e validados antes do processamento.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Backend (Server-Side)
+- **Persistência**: Conforme solicitado nos requisitos, foi implementado um **In-Memory Store** (array volátil). A estrutura foi isolada em `server/db.ts` para simular um repositório de dados.
+  - *Nota*: Em um ambiente de produção, esta camada seria facilmente substituída por um ORM (Prisma/Drizzle) conectando a um banco Postgres ou Redis, mantendo a interface do tRPC intacta.
+- **Rotas e Procedimentos**:
+  - `getTasks`: Utiliza `publicProcedure.query` para busca de dados.
+  - `createTask`, `updateTask`, `deleteTask`: Utilizam `publicProcedure.mutation` para operações de escrita.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 3. Frontend (Client-Side)
+- **SSR & Hydration**: A listagem inicial de tarefas é pré-renderizada no servidor (SSR) para SEO e performance de First Contentful Paint (FCP), sendo hidratada no cliente pelo tRPC.
+- **UX/UI**:
+  - A interface foi mantida intencionalmente minimalista ("Menos é mais"), utilizando CSS puro e HTML semântico para garantir acessibilidade e leveza.
+  - O foco foi na **usabilidade**: feedback visual imediato em interações destrutivas e validação de formulários em tempo real.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Instruções de Execução
 
-## Learn More
+### Pré-requisitos
+- Node.js 18+
+- NPM
 
-To learn more about Next.js, take a look at the following resources:
+### Passos
+1. Instale as dependências:
+   ```bash
+   npm install
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+2. Execute o servidor de desenvolvimento:
+   ```bash
+   npm run dev
+   ```
+   A aplicação estará disponível em `http://localhost:3000`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+3. Para gerar o build de produção:
+   ```bash
+   npm run build
+   npm start
+   ```
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Estrutura de Pastas
+- `/app`: Páginas e Layouts do Next.js (App Router).
+- `/server`: Lógica de backend (Definição de Routers tRPC e "Banco de Dados").
+- `/trpc`: Configuração do cliente tRPC e Providers (React Query).

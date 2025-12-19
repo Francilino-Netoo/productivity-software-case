@@ -1,66 +1,106 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+/**
+ * Página Principal
+ * DECISÃO:
+ * O "use client" está aqui porque essa tela tem muita interação:
+ * botões de clicar, alertas e estado de carregamento.
+ */
+"use client";
+
+import { trpc } from "@/trpc/client";
+import Link from "next/link";
+import { useState } from "react";
 
 export default function Home() {
+  // DECISÃO:
+  // Criei esse estado para guardar APENAS o ID da tarefa que está sendo excluída agora.
+  // Assim, se o usuário clicar em excluir na tarefa 1, só o botão da tarefa 1 fica carregando ("..."),
+  // e não a tela inteira. Fica mais fluido.
+  const [idsToDelete, setIdsToDelete] = useState<Set<string>>(new Set());
+  
+  const utils = trpc.useUtils();
+  const tasksQuery = trpc.getTasks.useQuery();
+  
+  const deleteMutation = trpc.deleteTask.useMutation({
+    onSuccess: () => {
+      // DECISÃO:
+      // Assim que o backend confirma que deletou, eu mando recarregar a lista ("getTasks").
+      // Isso é melhor que tentar remover o item do array na mão, pois garante que
+      // o que está na tela é exatamente o que está no "banco de dados".
+      utils.getTasks.invalidate();
+    },
+  });
+
+  const handleDelete = async (id: string, titulo: string) => {
+    // DECISÃO:
+    // Usei o 'confirm' nativo do navegador.
+    // (evitar clique acidental)
+    // com zero linhas de código extra. Simples e funcional.
+    if (!confirm(`Tem certeza que deseja excluir "${titulo}"?`)) return;
+    
+    // Adiciona esse ID na lista de "estou excluindo este aqui"
+    setIdsToDelete((prev) => new Set(prev).add(id));
+
+    try {
+        await deleteMutation.mutateAsync({ id });
+    } catch (e) {
+        alert("Erro ao excluir tarefa");
+        console.error(e);
+    } finally {
+        // DECISÃO:
+        // O finally garante que o botão vai ser desbloqueado (sair do loading)
+        // mesmo se der erro na exclusão. Isso evita que o botão trave para sempre.
+        setIdsToDelete((prev) => {
+            const next = new Set(prev);
+            next.delete(id);
+            return next;
+        });
+    }
+  };
+
+  if (tasksQuery.isLoading) return <p>Carregando...</p>;
+  if (tasksQuery.isError) return <p className="error">Erro: {tasksQuery.error.message}</p>;
+
+  const tasks = tasksQuery.data ?? [];
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div className="container">
+      <header>
+        <h1>Lista de Tarefas</h1>
+        <Link href="/new">
+          <button>+ Nova Tarefa</button>
+        </Link>
+      </header>
+      
+      {tasks.length === 0 ? (
+        <p>Nenhuma tarefa cadastrada.</p>
+      ) : (
+        <ul className="task-list">
+          {tasks.map((task) => (
+            <li key={task.id} className="task-item">
+              <div>
+                <strong>{task.titulo}</strong>
+                {task.descricao && <p style={{ margin: "5px 0", color: "#555" }}>{task.descricao}</p>}
+                <span className="task-meta">Criado em: {new Date(task.dataCriacao).toLocaleDateString("pt-BR")} às {new Date(task.dataCriacao).toLocaleTimeString("pt-BR")}</span>
+              </div>
+              <div style={{ display: "flex", gap: "10px" }}>
+                <Link href={`/edit/${task.id}`}>
+                    <button className="secondary">Editar</button>
+                </Link>
+                {/* Botão inteligente: 
+                   Se o ID desta tarefa estiver na lista 'idsToDelete', mostro "..."
+                */}
+                <button 
+                  className="danger"
+                  onClick={() => handleDelete(task.id, task.titulo)}
+                  disabled={idsToDelete.has(task.id)}
+                >
+                  {idsToDelete.has(task.id) ? "..." : "Excluir"}
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
