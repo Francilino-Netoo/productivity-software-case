@@ -1,53 +1,53 @@
-# Sistema de Gerenciamento de Tarefas (Desafio Fullstack)
+# Task Management System (Fullstack Challenge)
 
-Este projeto foi desenvolvido como parte do teste técnico para a vaga de desenvolvedor Fullstack. A solução foca na implementação de uma arquitetura robusta, Type-Safe e performática utilizando o ecossistema Next.js mais recente.
+This project was developed as part of the technical test for the Fullstack developer position. The solution focuses on implementing a robust, Type-Safe, and performant architecture using the latest Next.js ecosystem.
 
-## Arquitetura e Decisões Técnicas
+## Architecture and Technical Decisions
 
-### 1. Stack Tecnológica
-- **Framework**: Next.js 15 (App Router) - Escolhido pela capacidade de SSR (Server-Side Rendering) nativo e otimizações de build.
-- **Comunicação Client-Server**: **tRPC** (v11/next) - Implementado para garantir segurança de tiagem (Type Safety) ponta-a-ponta entre backend e frontend, eliminando a necessidade de gerar tipos manualmente ou usar Swagger/OpenAPI para um escopo interno.
-- **Gerenciamento de Estado**: **TanStack Query** (via wrapper do tRPC) - Utilizado para cache, revalidação automática e feedback otimista na UI.
-- **Validação**: **Zod** - Garante que os dados de entrada no backend estejam estritamente tipados e validados antes do processamento.
+### 1. Tech Stack
+- **Framework**: Next.js 15 (App Router) - Chosen for its native Server-Side Rendering (SSR) capabilities and build optimizations.
+- **Client-Server Communication**: **tRPC** (v11/next) - Implemented to ensure end-to-end Type Safety between backend and frontend, eliminating the need to manually generate types or use Swagger/OpenAPI for an internal scope.
+- **State Management**: **TanStack Query** (via tRPC wrapper) - Used for caching, automatic revalidation, and optimistic UI feedback.
+- **Validation**: **Zod** - Ensures input data on the backend is strictly typed and validated before processing.
 
 ### 2. Backend (Server-Side)
-- **Persistência**: Conforme solicitado nos requisitos, foi implementado um **In-Memory Store** (array volátil). A estrutura foi isolada em `server/db.ts` para simular um repositório de dados.
-  - *Nota*: Em um ambiente de produção, esta camada seria facilmente substituída por um ORM (Prisma/Drizzle) conectando a um banco Postgres ou Redis, mantendo a interface do tRPC intacta.
-- **Rotas e Procedimentos**:
-  - `getTasks`: Utiliza `publicProcedure.query` para busca de dados.
-  - `createTask`, `updateTask`, `deleteTask`: Utilizam `publicProcedure.mutation` para operações de escrita.
+- **Persistence**: As requested in the requirements, an **In-Memory Store** (volatile array) was implemented. The structure was isolated in `server/db.ts` to simulate a data repository.
+  - *Note*: In a production environment, this layer could be easily replaced by an ORM (Prisma/Drizzle) connecting to a Postgres or Redis database, keeping the tRPC interface intact.
+- **Routes and Procedures**:
+  - `getTasks`: Uses `publicProcedure.query` for data fetching.
+  - `createTask`, `updateTask`, `deleteTask`: Use `publicProcedure.mutation` for write operations.
 
 ### 3. Frontend (Client-Side)
-- **SSR & Hydration**: A listagem inicial de tarefas é pré-renderizada no servidor (SSR) para SEO e performance de First Contentful Paint (FCP), sendo hidratada no cliente pelo tRPC.
+- **SSR & Hydration**: The initial task list is pre-rendered on the server (SSR) for SEO and First Contentful Paint (FCP) performance, and hydrated on the client by tRPC.
 - **UX/UI**:
-  - A interface foi mantida intencionalmente minimalista ("Menos é mais"), utilizando CSS puro e HTML semântico para garantir acessibilidade e leveza.
-  - O foco foi na **usabilidade**: feedback visual imediato em interações destrutivas e validação de formulários em tempo real.
+  - The interface was intentionally kept minimalist ("Less is more"), using pure CSS and semantic HTML to ensure accessibility and lightweight performance.
+  - The focus was on **usability**: immediate visual feedback on destructive interactions and real-time form validation.
 
-## Instruções de Execução
+## Running Instructions
 
-### Pré-requisitos
+### Prerequisites
 - Node.js 18+
 - NPM
 
-### Passos
-1. Instale as dependências:
+### Steps
+1. Install dependencies:
    ```bash
    npm install
    ```
 
-2. Execute o servidor de desenvolvimento:
+2. Run the development server:
    ```bash
    npm run dev
    ```
-   A aplicação estará disponível em `http://localhost:3000`.
+   The application will be available at `http://localhost:3000`.
 
-3. Para gerar o build de produção:
+3. To create a production build:
    ```bash
    npm run build
    npm start
    ```
 
-## Estrutura de Pastas
-- `/app`: Páginas e Layouts do Next.js (App Router).
-- `/server`: Lógica de backend (Definição de Routers tRPC e "Banco de Dados").
-- `/trpc`: Configuração do cliente tRPC e Providers (React Query).
+## Folder Structure
+- `/app`: Next.js Pages and Layouts (App Router).
+- `/server`: Backend logic (tRPC Routers definition and "Database").
+- `/trpc`: tRPC client configuration and Providers (React Query).
